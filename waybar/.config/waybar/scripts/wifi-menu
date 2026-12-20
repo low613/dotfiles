@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Opens the Wi-Fi picker for whichever daemon manages Wi-Fi on this machine:
+# impala when iwd is running (Arch), otherwise nmtui for NetworkManager
+# (Ubuntu). Run inside a terminal, e.g. `ghostty -e wifi-menu`.
+
+set -u
+
+if systemctl is-active --quiet iwd.service && command -v impala >/dev/null 2>&1; then
+  exec impala
+fi
+
+if systemctl is-active --quiet NetworkManager.service && command -v nmtui >/dev/null 2>&1; then
+  exec nmtui connect
+fi
+
+echo "Neither iwd (with impala) nor NetworkManager (with nmtui) is running." >&2
+read -r -p "Press Enter to close." _
+exit 1
