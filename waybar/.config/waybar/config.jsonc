@@ -79,7 +79,7 @@
     "tooltip-format-disconnected": "Disconnected",
     "interval": 3,
     "spacing": 1,
-    "on-click": "ghostty -e impala"
+    "on-click": "ghostty -e $HOME/.config/waybar/scripts/wifi-menu"
   },
   "battery": {
     "format": "{capacity}% {icon}",

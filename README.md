@@ -121,9 +121,13 @@ Useful variables (`-e name=value`):
 - Enables the display manager (Plasma Login on Arch, GDM on Ubuntu), first
   disabling any other one that owns `display-manager.service`, and boots to
   `graphical.target`; enables bluetooth, docker, power-profiles-daemon, keyd and
-  the ufw service; leaves MariaDB and PostgreSQL (and on Ubuntu iwd and caddy,
-  which apt starts) installed but stopped; adds you to the `docker` and `kvm`
+  the ufw service; leaves MariaDB and PostgreSQL (and on Ubuntu caddy, which
+  apt starts) installed but stopped; adds you to the `docker` and `kvm`
   groups.
+- Wi-Fi is managed by iwd on Arch and by NetworkManager on Ubuntu. On Ubuntu
+  iwd is not installed, and is stopped and disabled if an earlier run
+  installed it. Waybar's network icon opens `wifi-menu`, which runs impala
+  when iwd is running and `nmtui` otherwise.
 - ufw's service is enabled, but filtering stays off (ufw's default
   `ENABLED=no`) unless `firewall_enabled` is set.
 - If a kernel upgrade during the run removed the running kernel's modules,

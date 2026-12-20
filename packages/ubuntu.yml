@@ -48,9 +48,9 @@ ubuntu_apt_packages:
   - i965-va-driver
   - intel-media-va-driver
   - intel-microcode
-  - iwd
   - libpam-fprintd
   - mesa-vulkan-drivers
+  - network-manager
   - pamixer
   - pipewire
   - pipewire-alsa
@@ -323,12 +323,6 @@ ubuntu_release_binaries:
     sha256: d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
     format: tar.gz
     binaries: [linux-amd64/helm]
-  - name: impala
-    version: "0.9.0"
-    url: https://github.com/pythops/impala/releases/download/v0.9.0/impala-x86_64-unknown-linux-musl
-    sha256: 8dd39cec5137277717821c48d04cfd49d95b1393c8ff342bd77e538d87684acd
-    format: raw
-    binaries: [{ path: impala-x86_64-unknown-linux-musl, as: impala }]
   - name: jj
     version: "0.47.1"
     url: https://github.com/jj-vcs/jj/releases/download/v0.47.1/jj-v0.47.1-x86_64-unknown-linux-musl.tar.gz

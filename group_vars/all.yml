@@ -68,8 +68,10 @@ system_files:
 system_services_disabled:
   - mariadb.service
   - postgresql.service
-# apt starts every daemon it installs; these are left off on Ubuntu to match
-# Arch (iwd would fight NetworkManager's wpa_supplicant; caddy listens on :80).
+# apt starts every daemon it installs; these are left off on Ubuntu. caddy
+# listens on :80. iwd is no longer installed there (NetworkManager with
+# wpa_supplicant owns Wi-Fi), but machines set up before that may still have
+# it, and a running iwd takes the Wi-Fi card away from NetworkManager.
 system_services_disabled_by_distro:
   Ubuntu:
     - caddy.service
