@@ -287,10 +287,10 @@ ubuntu_debs:
     version: "2.1.9"
     url: https://github.com/balena-io/etcher/releases/download/v2.1.9/balena-etcher_2.1.9_amd64.deb
     sha256: 7e0d0e0986e5d0f3d9c03a4c0004f9891235150e0da99fa0bc332d8c03f1a4c0
+  # Updates itself in the app, so no `version`: the pin is for fresh installs.
   - name: t3code
-    version: "0.1.10~nightly.20261114.4695"
-    url: https://github.com/pingdotgg/t3code/releases/download/v0.1.10-nightly.20261114.4695/T3-Code-0.1.10-nightly.20261114.4695-amd64.deb
-    sha256: 458044322561c2e921675bdb6c708d81f74253a39170da6d7c90c3c52f05ef7f
+    url: https://github.com/pingdotgg/t3code/releases/download/v0.1.18-nightly.20261221.6587/T3-Code-0.1.18-nightly.20261221.6587-amd64.deb
+    sha256: 35557be42a3757c4523d6da661c9932001594e80d53dacfb912e0622e3d12b8a
   - name: aws-session-manager-plugin
     package: session-manager-plugin
     url: https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb

@@ -99,7 +99,8 @@ Useful variables (`-e name=value`):
   release, then self-updating). The desktop apps come from the package step:
   ChatGPT with Codex from OpenAI's repo (pacman on Arch, apt on Ubuntu),
   Claude Desktop (Anthropic's apt repo; the AUR on Arch, which Anthropic does
-  not support), and T3 Code (AUR nightly on Arch, its pinned `.deb` on Ubuntu).
+  not support), and T3 Code (AUR nightly on Arch; on Ubuntu a pinned `.deb`,
+  installed once, then updated from within the app).
 - Installs agent configs from `agents/`, matching how each app treats them:
   - linked: Codex skills, opencode `AGENTS.md` and `opencode.jsonc`;
   - merged into the app's JSON (keys the app adds are kept): Claude Code
