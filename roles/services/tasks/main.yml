@@ -55,7 +55,9 @@
     path: "{{ item }}"
     state: directory
     mode: "0755"
-  loop: "{{ system_files | map(attribute='path') | map('dirname') | unique }}"
+  loop: >-
+    {{ system_files | rejectattr('packaged_dir', 'defined')
+       | map(attribute='path') | map('dirname') | unique }}
 
 - name: Install system config files
   become: true

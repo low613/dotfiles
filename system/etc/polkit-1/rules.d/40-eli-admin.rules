@@ -1,0 +1,10 @@
+// hyprpolkitagent cannot switch users: it asks for the first admin polkit
+// offers, which may be another account. Have eli authenticate as eli. Must sort
+// before the distribution's own admin rules (49-/50-), as the first match wins.
+// The group check keeps this from making eli an admin where they are not one.
+polkit.addAdminRule(function(action, subject) {
+    if (subject.user === "eli" &&
+        (subject.isInGroup("sudo") || subject.isInGroup("wheel"))) {
+        return ["unix-user:eli"];
+    }
+});

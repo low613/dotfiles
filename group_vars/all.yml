@@ -59,10 +59,13 @@ display_manager_service: >-
   {{ {'Archlinux': 'plasmalogin.service', 'Ubuntu': 'gdm.service'}[ansible_facts.distribution] }}
 
 # Root-owned config files copied from system/<path> (system/ mirrors /).
-# `restarts` is restarted when the file changes.
+# `restarts` is restarted when the file changes. `packaged_dir` marks a directory
+# that its package creates, so its ownership and mode are left alone.
 system_files:
   - path: /etc/keyd/default.conf
     restarts: keyd.service
+  - path: /etc/polkit-1/rules.d/40-eli-admin.rules  # polkitd reloads by itself
+    packaged_dir: true
 
 # Installed but left stopped, matching Arch where these are not enabled.
 system_services_disabled:

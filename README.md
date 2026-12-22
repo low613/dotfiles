@@ -17,8 +17,10 @@ ghostty running fish (Tide prompt), and Neovim (LazyVim).
   package whose `.config/*` entries are linked into `~/.config`.
 - `systemd` holds user units that their packages do not ship.
 - `system` mirrors `/` for root-owned config, copied into place (not linked)
-  and listed in `system_files`: currently `/etc/keyd/default.conf`, which makes
-  the Copilot key (Meta+Shift+F23) and the Compose key act as Super.
+  and listed in `system_files`: `/etc/keyd/default.conf`, which makes the
+  Copilot key (Meta+Shift+F23) and the Compose key act as Super, and
+  `/etc/polkit-1/rules.d/40-eli-admin.rules`, which makes admin prompts ask for
+  `eli` rather than another admin account.
 - `agents` holds coding-agent configs (Claude Code, Codex, t3code, opencode),
   laid out like `$HOME`. `agents/local/` is gitignored, for work-specific bits.
 - `Vagrantfile` boots throwaway VMs to test the playbook.
