@@ -92,6 +92,8 @@ Useful variables (`-e name=value`):
 - Links the repo's user units from `systemd/.config/systemd/user`.
 - Creates the ignored `niri/.config/niri/config.local.kdl` from the example.
 - Runs `tide configure` once, if Tide has not been configured.
+- Turns on middle-click paste (`gtk-enable-primary-paste`), which GNOME's
+  schemas disable by default.
 
 **agents**
 
