@@ -1,0 +1,59 @@
+# Sign every commit with the SSH key. These are set in ~/.gitconfig rather than
+# linked from the repo: `git config --global` could write through a link and put
+# machine-local settings (such as the email) into this public repo.
+- name: Sign commits with the SSH key
+  community.general.git_config:
+    scope: global
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+  loop:
+    - {name: gpg.format, value: ssh}
+    - {name: user.signingkey, value: "{{ git_signing_key }}"}
+    - {name: gpg.ssh.allowedSignersFile, value: "{{ desktop_home }}/.config/git/allowed_signers"}
+    - {name: commit.gpgsign, value: "true"}
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Check for the signing key
+  ansible.builtin.stat:
+    path: "{{ git_signing_key }}"
+  register: dotfiles_signing_key
+
+- name: Read the commit email
+  ansible.builtin.command:
+    argv: [git, config, --global, --get, user.email]
+  register: dotfiles_git_email
+  changed_when: false
+  check_mode: false
+  failed_when: dotfiles_git_email.rc not in [0, 1]
+
+- name: Warn that commits will fail until the key and email exist
+  ansible.builtin.debug:
+    msg: >-
+      Commits are signed with {{ git_signing_key }}. Create that key and set
+      `git config --global user.email`, then rerun with `--tags git`.
+  when: not dotfiles_signing_key.stat.exists or dotfiles_git_email.rc != 0
+
+# Lets `git log --show-signature` verify our own commits. Other lines are kept.
+- name: Trust the signing key for local verification
+  when: dotfiles_signing_key.stat.exists and dotfiles_git_email.rc == 0
+  block:
+    - name: Create the Git config directory
+      ansible.builtin.file:
+        path: "{{ desktop_home }}/.config/git"
+        state: directory
+        mode: "0755"
+
+    - name: Read the public signing key
+      ansible.builtin.slurp:
+        src: "{{ git_signing_key }}"
+      register: dotfiles_signing_key_content
+
+    - name: Add the key to allowed_signers
+      ansible.builtin.lineinfile:
+        path: "{{ desktop_home }}/.config/git/allowed_signers"
+        line: >-
+          {{ dotfiles_git_email.stdout }} namespaces="git"
+          {{ (dotfiles_signing_key_content.content | b64decode).split()[:2] | join(' ') }}
+        create: true
+        mode: "0644"
