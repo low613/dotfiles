@@ -123,3 +123,17 @@
     argv: [fish, --command, "tide configure {{ tide_configure_args | map('quote') | join(' ') }}"]
   changed_when: true
   when: dotfiles_tide.rc != 0
+
+# GNOME's schemas turn this off by default, and GTK apps follow it under niri too.
+- name: Check whether middle-click paste is enabled
+  ansible.builtin.command:
+    argv: [gsettings, get, org.gnome.desktop.interface, gtk-enable-primary-paste]
+  register: dotfiles_primary_paste
+  changed_when: false
+  check_mode: false
+
+- name: Enable middle-click paste
+  ansible.builtin.command:
+    argv: [gsettings, set, org.gnome.desktop.interface, gtk-enable-primary-paste, "true"]
+  changed_when: true
+  when: dotfiles_primary_paste.stdout != 'true'
