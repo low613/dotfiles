@@ -22,6 +22,8 @@ ghostty running fish (Tide prompt), and Neovim (LazyVim).
 - `agents` holds coding-agent configs (Claude Code, Codex, t3code, opencode),
   laid out like `$HOME`. `agents/local/` is gitignored, for work-specific bits.
 - `Vagrantfile` boots throwaway VMs to test the playbook.
+- [`BACKUP.md`](BACKUP.md) covers backing up the home folder to S3 before a
+  rebuild and downloading it again.
 
 ## Bootstrap
 
