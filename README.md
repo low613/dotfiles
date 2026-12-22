@@ -20,7 +20,8 @@ ghostty running fish (Tide prompt), and Neovim (LazyVim).
   and listed in `system_files`: `/etc/keyd/default.conf`, which makes the
   Copilot key (Meta+Shift+F23) and the Compose key act as Super, and
   `/etc/polkit-1/rules.d/40-eli-admin.rules`, which makes admin prompts ask for
-  `eli` rather than another admin account.
+  `eli` rather than another admin account, and `/etc/xdg/swayosd/backend.toml`,
+  which hides the Caps Lock popup because niri swaps Caps Lock and Escape.
 - `agents` holds coding-agent configs (Claude Code, Codex, t3code, opencode),
   laid out like `$HOME`. `agents/local/` is gitignored, for work-specific bits.
 - `Vagrantfile` boots throwaway VMs to test the playbook.
@@ -150,7 +151,10 @@ Useful variables (`-e name=value`):
   filesystem is on an encrypted (LUKS/dm-crypt) device, since the disk
   passphrase at boot already authenticates you. Set `display_autologin` to
   `true` or `false` to override the `auto` detection. On Ubuntu niri also
-  becomes your default GDM session.
+  becomes your default GDM session, and `gdm-register-display.service` tells GDM
+  once niri is up; otherwise GDM can open a login screen over it 10 seconds later.
+- On Ubuntu, stops waybar, swaync and fumon from starting for every user, which
+  includes GDM's login screen. waybar and swaync are enabled just for you.
 - Disables stale user units (`mako`, `hypridle`, `elephant`) and enables the
   session units in `user_services` and `user_services_by_distro`. They start
   immediately inside a graphical session, otherwise at the next login.

@@ -46,6 +46,16 @@ user_services:
 user_services_by_distro:
   Ubuntu:
     - aws-cli-update.timer    # pacman updates it on Arch
+    - gdm-register-display.service  # stops GDM opening a login screen over niri
+
+# Debian packages enable these for every user, so they also start, and fail, in
+# GDM's login screen. waybar and swaync are enabled for the desktop user above;
+# fumon (from uwsm) only turns failed units into notifications.
+user_services_disabled_globally_by_distro:
+  Ubuntu:
+    - fumon.service
+    - swaync.service
+    - waybar.service
 
 # Conflicting or stale user services. mako is replaced by swaync.
 user_services_disabled:
@@ -73,6 +83,9 @@ system_files:
     restarts: keyd.service
   - path: /etc/polkit-1/rules.d/40-eli-admin.rules  # polkitd reloads by itself
     packaged_dir: true
+  - path: /etc/xdg/swayosd/backend.toml
+    packaged_dir: true
+    restarts: swayosd-libinput-backend.service
 
 # Installed but left stopped, matching Arch where these are not enabled.
 system_services_disabled:

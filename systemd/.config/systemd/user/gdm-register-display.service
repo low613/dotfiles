@@ -1,0 +1,16 @@
+[Unit]
+Description=Tell GDM that niri is on screen
+# GDM waits 10 seconds for the session to call RegisterDisplay, which GNOME Shell
+# does and niri does not. It then quits Plymouth as if the session had failed,
+# which can switch to tty1, where GDM opens a login screen over the session.
+PartOf=graphical-session.target
+After=niri.service
+Requisite=niri.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/busctl call org.gnome.DisplayManager /org/gnome/DisplayManager/Manager org.gnome.DisplayManager.Manager RegisterDisplay
+
+[Install]
+WantedBy=niri.service
