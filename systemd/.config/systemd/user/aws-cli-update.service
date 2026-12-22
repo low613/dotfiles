@@ -1,0 +1,18 @@
+[Unit]
+Description=Update the AWS CLI
+Documentation=https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+# Only the ~/.local install updates itself (Arch uses pacman).
+ConditionPathExists=%h/.local/share/aws-cli/v2/current
+# Retry a few times when the network is not up yet.
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+Environment=AWS_CLI_AGENT_TOOLKIT_HINT_DISABLED=true
+# Updates leave old versions behind. Clear them before updating, not after, so
+# the version being replaced stays for commands that are still running.
+ExecStartPre=-/bin/sh -c 'cd "$$1" && keep=$$(readlink -e current) && find "$$(pwd -P)" -mindepth 1 -maxdepth 1 -type d ! -path "$$keep" -exec rm -rf {} +' sh %h/.local/share/aws-cli/v2
+ExecStart=%h/.local/bin/aws update
+Restart=on-failure
+RestartSec=15min

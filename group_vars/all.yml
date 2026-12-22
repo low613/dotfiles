@@ -39,6 +39,9 @@ user_services:
   - swayosd-server.service
   - waybar.service
   - wireplumber.service
+user_services_by_distro:
+  Ubuntu:
+    - aws-cli-update.timer    # pacman updates it on Arch
 
 # Conflicting or stale user services. mako is replaced by swaync.
 user_services_disabled:

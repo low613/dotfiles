@@ -179,7 +179,7 @@
         enabled: true
         # Start now only inside a graphical session; otherwise they start at next login.
         state: "{{ 'started' if services_graphical_session.rc == 0 else omit }}"
-      loop: "{{ user_services }}"
+      loop: "{{ user_services + user_services_by_distro[ansible_facts.distribution] | default([]) }}"
 
 - name: Warn that a reboot is required
   ansible.builtin.debug:

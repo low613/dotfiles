@@ -95,7 +95,6 @@ ubuntu_apt_packages:
   - yq
   - zoxide
   # Development
-  - awscli
   - caddy
   - composer
   - docker-buildx
@@ -371,6 +370,13 @@ ubuntu_release_binaries:
     sha256: 9b9c39decccf8cb0ff53a7d637d38f8a79d93bbd0099f4ea9c619ef6bb392f5d
     format: zip
     binaries: [yazi-x86_64-unknown-linux-musl/yazi, yazi-x86_64-unknown-linux-musl/ya]
+
+# AWS's install script for the AWS CLI, pinned to a release tag. It installs the
+# latest CLI (checking AWS's signature), so the pin only matters for fresh
+# installs; aws-cli-update.timer keeps the CLI itself current.
+ubuntu_aws_cli_installer:
+  url: https://raw.githubusercontent.com/aws/aws-cli/2.44.6/scripts/install-v2/install.sh
+  sha256: 14491acef7619fb49e98f62d37c49a1cc86937d4053e5a96599c0bc04ac01b01
 
 ubuntu_flatpaks:
   - app.zen_browser.zen

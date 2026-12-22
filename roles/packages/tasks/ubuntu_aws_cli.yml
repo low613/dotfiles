@@ -1,0 +1,38 @@
+# Install the AWS CLI into ~/.local with AWS's own script. `aws update` (run
+# weekly by aws-cli-update.timer) keeps it current without root, so the
+# playbook only bootstraps it when it is missing.
+- name: Check for the AWS CLI
+  ansible.builtin.stat:
+    path: "{{ desktop_home }}/.local/bin/aws"
+  register: packages_aws_cli
+
+- name: Bootstrap the AWS CLI
+  when: not packages_aws_cli.stat.exists
+  block:
+    - name: Download the verified AWS CLI install script
+      become: true
+      ansible.builtin.get_url:
+        url: "{{ ubuntu_aws_cli_installer.url }}"
+        dest: "{{ packages_download_dir }}/aws-cli-install.sh"
+        checksum: "sha256:{{ ubuntu_aws_cli_installer.sha256 }}"
+        mode: "0644"
+
+    - name: Install the latest AWS CLI
+      ansible.builtin.command:
+        argv: [bash, "{{ packages_download_dir }}/aws-cli-install.sh"]
+        creates: "{{ desktop_home }}/.local/bin/aws"
+      environment:
+        XDG_DATA_HOME: "{{ desktop_home }}/.local/share"
+        XDG_BIN_HOME: "{{ desktop_home }}/.local/bin"
+  always:
+    - name: Remove the AWS CLI install script
+      become: true
+      ansible.builtin.file:
+        path: "{{ packages_download_dir }}/aws-cli-install.sh"
+        state: absent
+
+- name: Remove Ubuntu's older AWS CLI package
+  become: true
+  ansible.builtin.apt:
+    name: awscli
+    state: absent
