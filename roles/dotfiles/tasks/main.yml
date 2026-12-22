@@ -137,3 +137,7 @@
     argv: [gsettings, set, org.gnome.desktop.interface, gtk-enable-primary-paste, "true"]
   changed_when: true
   when: dotfiles_primary_paste.stdout != 'true'
+
+- name: Configure Git commit signing
+  ansible.builtin.import_tasks: git.yml
+  tags: [git]

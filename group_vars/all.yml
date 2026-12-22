@@ -16,6 +16,10 @@ dotfiles_packages:
   - swayosd
   - waybar
 
+# Public half of the SSH key that signs every Git commit. It also has to be added
+# to GitHub as a *signing* key for commits to show as Verified.
+git_signing_key: "{{ desktop_home }}/.ssh/id_ed25519.pub"
+
 # Tide prompt settings applied once, when Tide has not been configured yet.
 tide_configure_args:
   - --auto

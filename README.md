@@ -45,6 +45,7 @@ Tags: `packages`, `dotfiles`, `agents`, `services`. They replace the old
 
 ```sh
 ansible-playbook site.yml -K --tags dotfiles          # only link configs (was --stow)
+ansible-playbook site.yml --tags git                  # only commit signing
 ansible-playbook site.yml -K --skip-tags packages     # was --skip-packages
 ansible-playbook site.yml -K --skip-tags services     # was --skip-services
 ansible-playbook site.yml -K --check --diff           # preview
@@ -94,6 +95,11 @@ Useful variables (`-e name=value`):
 - Runs `tide configure` once, if Tide has not been configured.
 - Turns on middle-click paste (`gtk-enable-primary-paste`), which GNOME's
   schemas disable by default.
+- Sets Git to sign every commit with your SSH key (`git_signing_key`, default
+  `~/.ssh/id_ed25519.pub`), and trusts that key for `git log --show-signature`.
+  Commits fail rather than go unsigned if the key is missing. Your name and
+  email are left for you to set. GitHub shows commits as Verified once the key
+  is added there: `gh ssh-key add ~/.ssh/id_ed25519.pub --type signing`.
 
 **agents**
 
