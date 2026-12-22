@@ -303,6 +303,17 @@ window-rule {
     match title="^Picture-in-picture$"
     open-floating true
 }
+
+// Float all Zoom popups (settings, chat, participants, share picker, toolbars,
+// notifications, ...). Only the home and meeting windows are tiled.
+// Popup titles vary, so list the main windows rather than the popups.
+window-rule {
+    match app-id=r#"^zoom\s*$"#
+    exclude title=r#"^Zoom (Workplace|Meeting|Webinar)"#
+    exclude title=r#"^(Meeting|Webinar)$"#
+    open-floating true
+}
+
 // Always open Slack fullscreen.
 window-rule {
     match app-id="slack"
