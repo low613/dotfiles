@@ -129,6 +129,15 @@
   loop: "{{ system_services_disabled + system_services_disabled_by_distro[ansible_facts.distribution] | default([]) }}"
   when: item in (services_system_units.stdout_lines | map('split') | map('first'))
 
+# Before the user services below, so those get enabled for the desktop user.
+- name: Stop enabling session services for every user
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    scope: global
+    enabled: false
+  loop: "{{ user_services_disabled_globally_by_distro[ansible_facts.distribution] | default([]) }}"
+
 - name: Check for a systemd user manager
   ansible.builtin.command:
     argv: [systemctl, --user, show-environment]

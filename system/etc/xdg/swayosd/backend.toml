@@ -1,0 +1,4 @@
+[input]
+# The backend reads raw key codes, below niri's caps:swapescape, so it would show
+# the Caps Lock popup when the Caps Lock key is pressed as Escape.
+ignore_caps_lock_key = true
