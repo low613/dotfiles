@@ -79,6 +79,9 @@ Useful variables (`-e name=value`):
   `niri`, `xwayland-satellite`, `wiremix` and `wl-clip-persist` are built
   from source with cargo. The CaskaydiaMono Nerd Font and adw-gtk3 theme are
   installed from their releases, and Zen, Bitwarden and Bruno from Flathub.
+  The AWS CLI is installed into `~/.local` with AWS's install script, replacing
+  Ubuntu's older `awscli` package; `aws-cli-update.timer` then runs
+  `aws update` weekly. Skip it with `aws-cli` in `packages_skip`.
   To upgrade a pinned tool, bump its `version`, `url` and `sha256` in
   `packages/ubuntu.yml`.
 
@@ -149,8 +152,8 @@ Useful variables (`-e name=value`):
   `true` or `false` to override the `auto` detection. On Ubuntu niri also
   becomes your default GDM session.
 - Disables stale user units (`mako`, `hypridle`, `elephant`) and enables the
-  session units in `user_services`. They start immediately inside a graphical
-  session, otherwise at the next login.
+  session units in `user_services` and `user_services_by_distro`. They start
+  immediately inside a graphical session, otherwise at the next login.
 
 ## Niri Local Config
 
@@ -216,7 +219,7 @@ niri validate --config niri/.config/niri/config.kdl
 jq . waybar/.config/waybar/config.jsonc >/dev/null
 shellcheck waybar/.config/waybar/scripts/codex-usage
 ghostty +validate-config --config-file=ghostty/.config/ghostty/config
-systemd-analyze --user verify systemd/.config/systemd/user/*.service
+systemd-analyze --user verify systemd/.config/systemd/user/*.{service,timer}
 ```
 
 For Fish files:

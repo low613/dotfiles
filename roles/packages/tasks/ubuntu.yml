@@ -132,6 +132,10 @@
     loop_var: tool
     label: "{{ tool.name }} {{ tool.version }}"
 
+- name: Install the AWS CLI
+  ansible.builtin.include_tasks: ubuntu_aws_cli.yml
+  when: "'aws-cli' not in packages_skip"
+
 - name: Install build dependencies for source builds
   become: true
   ansible.builtin.apt:
