@@ -9,7 +9,6 @@ dotfiles_packages:
   - fuzzel
   - ghostty
   - hyprlock
-  - kanshi
   - niri
   - nvim
   - swayidle
@@ -35,7 +34,6 @@ tide_configure_args:
 # Session helpers and user daemons managed by systemd --user.
 user_services:
   - hyprpolkitagent.service
-  - kanshi.service
   - pipewire-pulse.service
   - pipewire.service
   - swayidle.service
