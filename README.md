@@ -72,7 +72,7 @@ Useful variables (`-e name=value`):
   `arch_aur_packages` with yay. yay needs `sudo pacman` without a prompt, so a
   sudoers rule allowing just that is added for the AUR step and removed
   afterwards (and on every later run, in case a run was interrupted).
-- Ubuntu: adds vendor apt repos (Chrome, Brave, VS Code, GitHub CLI, Mozilla
+- Ubuntu: adds vendor apt repos (Chrome, Brave, VS Code, GitHub CLI, Slack, Mozilla
   Firefox, OnlyOffice, DBeaver, Beekeeper Studio) and installs the apt list.
   Tools Ubuntu does not ship come from pinned GitHub/vendor releases, verified
   against their pinned `sha256`, unpacked into
