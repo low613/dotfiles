@@ -14,7 +14,6 @@ ubuntu_apt_packages:
   - grim
   - hyprlock
   - hyprpolkitagent
-  - kanshi
   - keyd
   - libsecret-tools
   - playerctl

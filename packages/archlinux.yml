@@ -67,7 +67,6 @@ arch_pacman_packages:
   - intel-ucode
   - jq
   - jujutsu
-  - kanshi
   - keyd
   - kubectl
   - kwalletmanager

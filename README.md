@@ -2,7 +2,7 @@
 
 Personal desktop setup, provisioned with Ansible on **Arch Linux** or
 **Ubuntu 26.04 LTS (Resolute Raccoon)**. It produces the same Niri desktop on
-both: niri, waybar, kanshi, swayidle + hyprlock, swaync, swayosd, fuzzel,
+both: niri, waybar, swayidle + hyprlock, swaync, swayosd, fuzzel,
 ghostty running fish (Tide prompt), and Neovim (LazyVim).
 
 ## Layout
@@ -13,7 +13,7 @@ ghostty running fish (Tide prompt), and Neovim (LazyVim).
 - `group_vars/all.yml` lists linked config packages, Tide settings, and the
   system and user services to enable.
 - Each other top-level directory (`fish`, `fuzzel`, `ghostty`, `hyprlock`,
-  `kanshi`, `niri`, `nvim`, `swayidle`, `swayosd`, `waybar`) is a config
+  `niri`, `nvim`, `swayidle`, `swayosd`, `waybar`) is a config
   package whose `.config/*` entries are linked into `~/.config`.
 - `systemd` holds user units that their packages do not ship.
 - `system` mirrors `/` for root-owned config, copied into place (not linked)
