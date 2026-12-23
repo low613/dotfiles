@@ -1,4 +1,7 @@
-timeout 300 'hyprlock'
+# swayidle runs with -w, so hyprlock is backgrounded: otherwise swayidle blocks until unlock.
+# Never start a second hyprlock: niri refuses the lock and hyprlock 0.9.2 segfaults.
+timeout 300 'pidof -q hyprlock || { hyprlock & }'
 timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors'
-before-sleep 'hyprlock'
-lock 'hyprlock'
+# The sleep holds off suspend until the lock screen is up.
+before-sleep 'pidof -q hyprlock || { hyprlock & sleep 2; }'
+lock 'pidof -q hyprlock || { hyprlock & }'
