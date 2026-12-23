@@ -254,6 +254,7 @@ ubuntu_apt_repositories:
     uris: https://packages.mozilla.org/apt
     suites: mozilla
     components: main
+    architectures: amd64
     packages: [firefox]
     pin:
       origin: packages.mozilla.org
@@ -265,6 +266,25 @@ ubuntu_apt_repositories:
     components: main
     architectures: amd64
     packages: [onlyoffice-desktopeditors]
+  # Slack's daily cron job writes its own slack.list and trusted keys unless told
+  # not to. "jessie" is the only suite Slack publishes.
+  - name: slack
+    key_url: https://packagecloud.io/slacktechnologies/slack/gpgkey
+    uris: https://packagecloud.io/slacktechnologies/slack/debian
+    suites: jessie
+    components: main
+    architectures: amd64
+    packages: [slack-desktop]
+    defaults_file:
+      path: /etc/default/slack
+      content: |-
+        repo_add_once="false"
+        repo_reenable_on_distupgrade="false"
+    replaces_files:
+      - /etc/apt/sources.list.d/slack.list
+      - /etc/apt/sources.list.d/slack.list.bak  # left by apt modernize-sources
+      - /etc/apt/trusted.gpg.d/packagecloud.gpg
+      - /etc/apt/trusted.gpg.d/slack-desktop.gpg
   - name: vscode
     key_url: https://packages.microsoft.com/keys/microsoft.asc
     uris: https://packages.microsoft.com/repos/code
