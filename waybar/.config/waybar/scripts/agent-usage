@@ -1,0 +1,283 @@
+#!/usr/bin/env bash
+
+# Waybar module: remaining Codex and Claude usage, read through each signed-in
+# CLI. Every provider is normalised to a list of windows:
+#   {label, used, resets_at (epoch or null), scoped (limits one model only)}
+
+set -uo pipefail
+
+readonly codex_icon="󰚩"
+readonly claude_icon="󰛄"
+readonly warning_color="#f9e2af"
+readonly critical_color="#f38ba8"
+readonly muted_color="#6c7086"
+readonly cache_dir="${XDG_CACHE_HOME:-${HOME}/.cache}/waybar"
+
+app_pid=""
+app_in=""
+app_out=""
+
+cleanup() {
+  if [[ -n "${app_in}" ]]; then
+    exec {app_in}>&-
+  fi
+
+  if [[ -n "${app_out}" ]]; then
+    exec {app_out}<&-
+  fi
+
+  if [[ -n "${app_pid}" ]]; then
+    if kill -0 "${app_pid}" 2>/dev/null; then
+      kill "${app_pid}" 2>/dev/null || true
+    fi
+    wait "${app_pid}" 2>/dev/null || true
+  fi
+}
+
+trap cleanup EXIT
+
+# find_cli NAME OVERRIDE
+find_cli() {
+  local name="$1"
+  local override="$2"
+
+  if [[ -n "${override}" ]] && [[ -x "${override}" ]]; then
+    printf '%s\n' "${override}"
+    return 0
+  fi
+
+  if command -v "${name}" >/dev/null 2>&1; then
+    command -v "${name}"
+    return 0
+  fi
+
+  if [[ -x "${HOME}/.local/bin/${name}" ]]; then
+    printf '%s\n' "${HOME}/.local/bin/${name}"
+    return 0
+  fi
+
+  return 1
+}
+
+fetch_codex() {
+  local codex_bin line remaining_seconds response
+  local deadline
+
+  codex_bin="$(find_cli codex "${CODEX_BIN:-}")" || return 1
+
+  coproc CODEX_APP { "${codex_bin}" app-server --listen stdio:// 2>/dev/null; }
+  app_pid="${CODEX_APP_PID}"
+  exec {app_in}>&"${CODEX_APP[1]}"
+  exec {app_out}<&"${CODEX_APP[0]}"
+
+  printf '%s\n' \
+    '{"method":"initialize","id":0,"params":{"clientInfo":{"name":"waybar_agent_usage","title":"Waybar Agent Usage","version":"1.0.0"}}}' \
+    '{"method":"initialized","params":{}}' \
+    '{"method":"account/rateLimits/read","id":1}' \
+    >&"${app_in}"
+
+  deadline=$((SECONDS + 15))
+  response=""
+
+  while ((SECONDS < deadline)); do
+    remaining_seconds=$((deadline - SECONDS))
+    IFS= read -r -t "${remaining_seconds}" -u "${app_out}" line || break
+
+    if jq -e '.id == 1 and .result != null' >/dev/null 2>&1 <<<"${line}"; then
+      response="${line}"
+      break
+    fi
+
+    if jq -e '.id == 1 and .error != null' >/dev/null 2>&1 <<<"${line}"; then
+      break
+    fi
+  done
+
+  cleanup
+  app_pid=""
+  app_in=""
+  app_out=""
+
+  [[ -n "${response}" ]] || return 1
+
+  jq -ce '
+    def window_label:
+      if . >= 1440 and . % 1440 == 0 then "\(. / 1440)-day"
+      elif . >= 60 and . % 60 == 0 then "\(. / 60)-hour"
+      else "\(.)-minute" end;
+
+    .result.rateLimitsByLimitId.codex // .result.rateLimits
+    | [.primary, .secondary]
+    | map(
+        select(. != null)
+        | {
+            label: (.windowDurationMins | window_label),
+            used: .usedPercent,
+            resets_at: .resetsAt,
+            scoped: false
+          }
+      )
+    | select(length > 0)
+  ' <<<"${response}"
+}
+
+# A get_usage control request is answered without starting a model turn, so
+# this costs no tokens. Safe mode skips plugins, hooks and MCP servers.
+fetch_claude() {
+  local claude_bin
+
+  claude_bin="$(find_cli claude "${CLAUDE_BIN:-}")" || return 1
+
+  timeout 15 "${claude_bin}" --print --verbose --safe-mode \
+    --no-session-persistence \
+    --input-format stream-json --output-format stream-json \
+    <<<'{"type":"control_request","request_id":"usage","request":{"subtype":"get_usage","skip_behaviors":true}}' \
+    2>/dev/null |
+    jq -ce '
+      def epoch:
+        if . == null then null
+        else sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdate end;
+      def window($name; $scoped):
+        select(. != null and .utilization != null)
+        | {
+            label: $name,
+            used: .utilization,
+            resets_at: (.resets_at | epoch),
+            scoped: $scoped
+          };
+
+      select(.type == "control_response")
+      | .response.response.rate_limits
+      | select(. != null)
+      | [
+          (.five_hour | window("5-hour"; false)),
+          (.seven_day | window("7-day"; false)),
+          (.model_scoped[]? | window("7-day \(.display_name)"; true))
+        ]
+      | select(any(.[]; .scoped | not))
+    '
+}
+
+save_cache() {
+  local cache_file="$1"
+  local usage="$2"
+  local temporary_file
+
+  mkdir -p "${cache_dir}" || return 0
+  temporary_file="$(mktemp "${cache_file}.XXXXXX")" || return 0
+
+  if printf '%s\n' "${usage}" >"${temporary_file}"; then
+    chmod 600 "${temporary_file}"
+    mv "${temporary_file}" "${cache_file}"
+  else
+    rm -f "${temporary_file}"
+  fi
+}
+
+# load_usage PROVIDER: print {fetched_at, stale, windows}, falling back to the
+# last cached reading when the live one fails.
+load_usage() {
+  local provider="$1"
+  local cache_file="${cache_dir}/${provider}-usage.json"
+  local usage windows
+
+  if windows="$("fetch_${provider}")"; then
+    usage="$(jq -cn \
+      --argjson fetched_at "$(date +%s)" \
+      --argjson windows "${windows}" \
+      '{fetched_at: $fetched_at, stale: false, windows: $windows}')" || return 1
+    save_cache "${cache_file}" "${usage}"
+    printf '%s\n' "${usage}"
+    return 0
+  fi
+
+  [[ -r "${cache_file}" ]] || return 1
+  jq -ce '
+    select((.fetched_at | type) == "number" and (.windows | length) > 0)
+    | .stale = true
+  ' "${cache_file}" 2>/dev/null
+}
+
+format_time() {
+  date --date="@$1" '+%a %d %b %H:%M' 2>/dev/null || printf 'unknown'
+}
+
+colorize() {
+  local color="$1"
+  local content="$2"
+
+  if [[ -n "${color}" ]]; then
+    printf '<span color="%s">%s</span>' "${color}" "${content}"
+  else
+    printf '%s' "${content}"
+  fi
+}
+
+# add_provider PROVIDER NAME ICON: append to the global text and tooltip.
+# Waybar parses both as Pango markup, so labels from the APIs are escaped.
+add_provider() {
+  local provider="$1"
+  local name="$2"
+  local icon="$3"
+  local color="" fetched_at label remaining resets_at stale usage used
+
+  text+="${text:+  }"
+  tooltip+="${tooltip:+$'\n\n'}"
+
+  if ! usage="$(load_usage "${provider}")"; then
+    text+="$(colorize "${muted_color}" "${icon} ?")"
+    tooltip+="<b>${name}</b> usage unavailable"
+    tooltip+=$'\n'"Check that ${name} is installed and signed in."
+    return 0
+  fi
+
+  IFS=$'\t' read -r remaining fetched_at stale < <(
+    jq -r '
+      [
+        (.windows | map(select(.scoped | not) | 100 - .used) | min | round),
+        .fetched_at,
+        .stale
+      ] | @tsv
+    ' <<<"${usage}"
+  )
+
+  tooltip+="<b>${name}</b>"
+  if [[ "${stale}" == "true" ]]; then
+    color="${muted_color}"
+    tooltip+=" (cached; live refresh failed)"
+  elif ((remaining <= 10)); then
+    color="${critical_color}"
+  elif ((remaining <= 25)); then
+    color="${warning_color}"
+  fi
+  text+="$(colorize "${color}" "${icon} ${remaining}%")"
+
+  while IFS=$'\t' read -r label used remaining resets_at; do
+    tooltip+=$'\n'"${label} window: ${used}% used (${remaining}% left)"
+    if [[ -n "${resets_at}" ]]; then
+      tooltip+=$'\n'"Resets $(format_time "${resets_at}")"
+    fi
+  done < <(
+    jq -r '
+      .windows[]
+      | [
+          (.label | @html),
+          (.used | round),
+          (100 - .used | round),
+          .resets_at
+        ]
+      | @tsv
+    ' <<<"${usage}"
+  )
+
+  tooltip+=$'\n'"Updated $(format_time "${fetched_at}")"
+}
+
+text=""
+tooltip=""
+
+add_provider codex Codex "${codex_icon}"
+add_provider claude Claude "${claude_icon}"
+
+jq -cn --arg text "${text}" --arg tooltip "${tooltip}" \
+  '{text: $text, tooltip: $tooltip}'

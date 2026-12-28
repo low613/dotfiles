@@ -17,7 +17,7 @@
     "network",
     "pulseaudio",
     "cpu",
-    "custom/codex-usage",
+    "custom/agent-usage",
     "power-profiles-daemon",
     "battery"
   ],
@@ -50,8 +50,8 @@
     "format": "󰍛",
     "on-click": "ghostty -e btop"
   },
-  "custom/codex-usage": {
-    "exec": "$HOME/.config/waybar/scripts/codex-usage",
+  "custom/agent-usage": {
+    "exec": "$HOME/.config/waybar/scripts/agent-usage",
     "return-type": "json",
     "interval": 300,
     "tooltip": true
