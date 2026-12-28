@@ -178,12 +178,16 @@ tracked (plugins are vendored, so Fisher does not need to run).
 `fish_variables*` is intentionally ignored because Fish universal variables are
 machine-local state.
 
-## Waybar Codex Usage
+## Waybar Agent Usage
 
-The Waybar Codex module shows the percentage of the most constrained usage
-window that remains. Its tooltip lists each available window and reset time.
-It refreshes through the signed-in Codex CLI every five minutes and falls back
-to a clearly marked cached value if a live refresh fails.
+The Waybar agent usage module shows how much Codex (󰚩) and Claude (󰛄) usage
+remains, each as the percentage left in its most constrained account-wide
+window. The tooltip lists every window and reset time, including Claude's
+per-model limits, which don't count towards the percentage in the bar.
+
+It refreshes through the signed-in Codex and Claude Code CLIs every five
+minutes, without using any tokens. If one live refresh fails, that provider
+falls back to its cached value, dimmed in the bar and marked in the tooltip.
 
 ## Testing in a VM
 
@@ -221,7 +225,7 @@ ansible-playbook site.yml --syntax-check
 ansible-lint site.yml
 niri validate --config niri/.config/niri/config.kdl
 jq . waybar/.config/waybar/config.jsonc >/dev/null
-shellcheck waybar/.config/waybar/scripts/codex-usage
+shellcheck waybar/.config/waybar/scripts/agent-usage
 ghostty +validate-config --config-file=ghostty/.config/ghostty/config
 systemd-analyze --user verify systemd/.config/systemd/user/*.{service,timer}
 ```
